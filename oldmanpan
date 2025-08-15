@@ -1,0 +1,96 @@
+"use client";
+
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFilter, faSort, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { usePopupStoremang } from "../categoryp/store";
+import React, { useEffect, useState } from "react";
+
+const Panelman = () => {
+  const setOpen = usePopupStoremang((state) => state.setOpen);
+  const [mangaList, setmangaList] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+
+    useEffect(() => {
+        const fetchmanga = async () => {
+          try {
+            const res = await fetch("/api/manga"); // Calls your GET route
+            const result = await res.json();
+            if (result.success) {
+              setmangaList(result.data);
+            } else {
+              console.error("Fetch failed:", result.error);
+            }
+          } catch (err) {
+            console.error("Error fetching manga:", err);
+          } finally {
+            setLoading(false);
+          }
+        };
+    
+        fetchmanga();
+      }, []);
+
+  return (
+    <div className="w-[1100px] h-[630px] bg-[#0f0f0e] rounded-2xl mx-auto mt-16 text-[#BABCFF] p-6">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex space-x-4 text-lg cursor-pointer">
+          <button title="Filter">
+            <FontAwesomeIcon icon={faFilter} />
+          </button>
+          <button title="Sort" className="ml-[20px]">
+            <FontAwesomeIcon icon={faSort} />
+          </button>
+        </div>
+
+        <input
+          type="text"
+          className="bg-transparent border-b border-[#BABCFF] placeholder-[#BABCFF]-600 focus:outline-none px-2 py-1"
+          placeholder="Search items..."
+        />
+
+        <button
+          onClick={() => setOpen(true)}
+          className="flex items-center space-x-1 font-semibold cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faPlus} />
+          <span>Add New</span>
+        </button>
+      </div>
+
+       {/* Content Area */}
+       <div className="grid grid-cols-2 gap-4">
+        {loading ? (
+          <div className="text-lg">Loading...</div>
+        ) : mangaList.length > 0 ? (
+          mangaList.map((manga, idx) => (
+            <div
+              key={idx}
+              className="flex items-center bg-[#1a1a1a] border border-[#2C2C2C] rounded-lg p-4"
+            >
+              <img
+                src={manga.imageUrl}
+                alt={manga.title}
+                className="w-24 h-24 object-cover rounded-md mr-4"
+              />
+              <div>
+                <h3 className="text-xl font-semibold text-white">
+                  {manga.title}
+                </h3>
+                <p className="text-sm text-gray-300">{manga.type}</p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="text-lg">No manga saved yet.</div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+  
+
+export default Panelman;
